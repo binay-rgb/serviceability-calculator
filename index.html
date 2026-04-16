@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Serviceability Calculator — Home Loan Experts</title>
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #EEF2F7; color: #1A2035; font-size: 14px; }
+
+    :root {
+      --navy:        #1B3A6B;
+      --navy-dark:   #0E2244;
+      --navy-light:  #EEF2F7;
+      --orange:      #E8501A;
+      --orange-bg:   #FEF3EE;
+      --green:       #16A34A;
+      --green-bg:    #F0FDF4;
+      --red:         #DC2626;
+      --red-bg:      #FEF2F2;
+      --amber:       #D97706;
+      --amber-bg:    #FFFBEB;
+      --blue:        #1D4ED8;
+      --blue-bg:     #EFF6FF;
+      --grey:        #6B7280;
+      --border:      #E5E7EB;
+      --white:       #FFFFFF;
+      --bg:          #F8FAFC;
+    }
+
+    /* ── HEADER ── */
+    .header {
+      background: var(--navy);
+      padding: 0 24px;
+      height: 58px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+      position: sticky; top: 0; z-index: 100;
+    }
+    .header-logo { color: #fff; font-size: 17px; font-weight: 800; letter-spacing: -0.3px; white-space: nowrap; }
+    .header-logo span { color: var(--orange); }
+    .header-divider { width: 1px; height: 28px; background: rgba(255,255,255,0.2); }
+    .header-title { color: #fff; font-size: 15px; font-weight: 700; }
+    .header-sub { color: rgba(255,255,255,0.55); font-size: 11px; margin-top: 1px; }
+
+    /* ── LAYOUT ── */
+    .layout { display: flex; height: calc(100vh - 58px); overflow: hidden; }
+
+    /* ── RESIZE DIVIDER ── */
+    .divider { width: 6px; min-width: 6px; background: var(--border); cursor: col-resize; flex-shrink: 0; display: flex; align-items: center; justify-content: center; transition: background 0.15s; user-select: none; }
+    .divider:hover, .divider.dragging { background: var(--navy); }
+    .divider::after { content: '⋮'; color: rgba(255,255,255,0.7); font-size: 14px; }
+
+    /* ── LEFT PANEL ── */
+    .left { background: var(--white); border-right: none; display: flex; flex-direction: column; overflow: hidden; min-width: 260px; max-width: 700px; }
+    .left-scroll { flex: 1; overflow-y: auto; }
+
+    /* ── LENDER PILLS ── */
+    .pills { padding: 14px 16px; display: flex; gap: 8px; flex-wrap: wrap; border-bottom: 1px solid var(--border); background: var(--bg); }
+    .pill {
+      padding: 5px 14px; border-radius: 20px; font-size: 12px; font-weight: 700;
+      cursor: pointer; border: 2px solid transparent; color: #fff;
+      transition: opacity 0.15s, filter 0.15s;
+    }
+    .pill.off { opacity: 0.3; filter: grayscale(0.6); }
+
+    /* ── SECTIONS ── */
+    .sec { padding: 14px 16px; border-bottom: 1px solid var(--border); }
+    .sec-title { font-size: 10px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--navy); margin-bottom: 12px; }
+
+    /* ── FORM ELEMENTS ── */
+    .row { display: flex; gap: 10px; margin-bottom: 9px; }
+    .fg { flex: 1; }
+    .fg label { display: block; font-size: 11px; color: var(--grey); margin-bottom: 3px; }
+    .fg input, .fg select {
+      width: 100%; padding: 7px 10px; border: 1px solid var(--border); border-radius: 6px;
+      font-size: 13px; color: #1A2035; background: #fff; outline: none;
+      transition: border-color 0.15s;
+    }
+    .fg input:focus, .fg select:focus { border-color: var(--navy); }
+    .fg input[readonly] { background: var(--bg); color: var(--grey); }
+    .pfx { position: relative; }
+    .pfx span { position: absolute; left: 9px; top: 50%; transform: translateY(-50%); color: var(--grey); font-size: 13px; pointer-events: none; }
+    .pfx input { padding-left: 20px; }
+
+    /* ── HEM KEY ── */
+    .hem { font-size: 11px; color: #2563EB; background: var(--blue-bg); padding: 5px 9px; border-radius: 5px; margin-top: 8px; }
+
+    /* ── DEP ROW ── */
+    .dep-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .dep-lbl { font-size: 11px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--grey); }
+    .btn-sm {
+      font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 5px;
+      cursor: pointer; border: 1px solid; transition: all 0.15s;
+    }
+    .btn-sm.navy { color: var(--navy); border-color: var(--navy); background: none; }
+    .btn-sm.navy:hover { background: var(--navy); color: #fff; }
+    .btn-sm.orange { color: var(--orange); border-color: var(--orange); background: none; }
+    .btn-sm.orange:hover { background: var(--orange); color: #fff; }
+    .btn-sm.red { color: var(--red); border-color: var(--red); background: none; font-size: 12px; padding: 2px 7px; }
+
+    /* ── APPLICANT ── */
+    .app-hdr { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+
+    /* ── LIABILITY ── */
+    .lib-item { background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 9px 32px 9px 10px; margin-bottom: 7px; position: relative; }
+    .lib-type { font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--navy); margin-bottom: 3px; }
+    .lib-detail { font-size: 11px; color: var(--grey); }
+    .lib-del { position: absolute; top: 7px; right: 9px; background: none; border: none; color: var(--grey); cursor: pointer; font-size: 16px; line-height: 1; }
+    .lib-del:hover { color: var(--red); }
+    .btn-add-lib { width: 100%; padding: 9px; border: 2px dashed var(--border); border-radius: 6px; background: none; color: var(--grey); font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.15s; }
+    .btn-add-lib:hover { border-color: var(--navy); color: var(--navy); background: var(--bg); }
+    .lib-form { background: var(--blue-bg); border: 1px solid #BFDBFE; border-radius: 6px; padding: 12px; margin-top: 8px; }
+    .lib-form-btns { display: flex; gap: 8px; margin-top: 10px; }
+    .lib-form-btns button { flex: 1; padding: 7px; border-radius: 6px; font-size: 13px; font-weight: 700; cursor: pointer; border: none; }
+    .lib-form-btns .add { background: var(--navy); color: #fff; }
+    .lib-form-btns .cancel { background: #fff; color: var(--grey); border: 1px solid var(--border) !important; }
+
+    /* ── CALC BUTTON ── */
+    .calc-bar { padding: 14px 16px; background: #fff; border-top: 2px solid var(--border); }
+    .btn-calc { width: 100%; padding: 13px; background: var(--navy); color: #fff; font-size: 14px; font-weight: 800; border: none; border-radius: 8px; cursor: pointer; letter-spacing: 0.04em; transition: background 0.15s; }
+    .btn-calc:hover { background: var(--navy-dark); }
+    .btn-calc:disabled { background: var(--grey); cursor: not-allowed; }
+
+    /* ── RIGHT PANEL ── */
+    .right { flex: 1; overflow-y: auto; padding: 22px 24px; background: var(--navy-light); }
+
+    .empty { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; color: var(--grey); text-align: center; }
+    .empty .ico { font-size: 52px; opacity: 0.2; margin-bottom: 16px; }
+    .empty h3 { font-size: 19px; color: var(--navy); opacity: 0.4; margin-bottom: 8px; }
+    .empty p { font-size: 13px; line-height: 1.6; }
+
+    .err { background: var(--red-bg); border: 1px solid #FCA5A5; border-radius: 8px; padding: 14px 16px; color: var(--red); margin-bottom: 16px; font-size: 13px; }
+
+    /* ── CHART CARD ── */
+    .card { background: #fff; border-radius: 10px; padding: 18px 20px; margin-bottom: 18px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
+    .card-title { font-size: 10px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--navy); margin-bottom: 16px; }
+
+    .chart-row { margin-bottom: 11px; }
+    .chart-hdr { display: flex; justify-content: space-between; margin-bottom: 4px; }
+    .chart-name { font-size: 13px; font-weight: 700; }
+    .chart-amt { font-size: 13px; font-weight: 700; color: var(--navy); }
+    .bar-bg { background: #F3F4F6; border-radius: 4px; height: 8px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 4px; transition: width 0.6s ease; }
+
+    /* ── LENDER GRID ── */
+    .lender-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 18px; }
+
+    .lcard { background: #fff; border-radius: 10px; padding: 15px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); border: 2px solid transparent; }
+    .lcard.ok  { border-color: #86EFAC; }
+    .lcard.bad { border-color: #FCA5A5; }
+
+    .lcard-hdr { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .lcard-name { font-size: 15px; font-weight: 800; }
+    .badge { font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 4px; letter-spacing: 0.04em; }
+    .badge.ok  { background: var(--green-bg); color: var(--green); }
+    .badge.bad { background: var(--red-bg);   color: var(--red); }
+
+    .metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; margin-bottom: 11px; }
+    .metric-lbl { font-size: 10px; color: var(--grey); margin-bottom: 2px; }
+    .metric-val { font-size: 13px; font-weight: 600; }
+    .metric-val.rate { color: var(--navy); font-size: 14px; font-weight: 700; }
+
+    .umi-box { background: var(--bg); border-radius: 7px; padding: 9px 12px; text-align: center; margin-bottom: 7px; }
+    .umi-lbl { font-size: 9px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--grey); margin-bottom: 3px; }
+    .umi-val { font-size: 26px; font-weight: 900; letter-spacing: -0.5px; }
+    .umi-val.pos { color: var(--green); }
+    .umi-val.neg { color: var(--red); }
+
+    .bp-box { background: var(--blue-bg); border-radius: 7px; padding: 9px 12px; text-align: center; margin-bottom: 7px; }
+    .bp-lbl { font-size: 9px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: #3B82F6; margin-bottom: 3px; }
+    .bp-val { font-size: 24px; font-weight: 900; color: var(--blue); letter-spacing: -0.5px; }
+
+    .dti-banner { font-size: 11px; font-weight: 700; padding: 6px 10px; border-radius: 5px; text-align: center; margin-bottom: 6px; }
+    .dti-banner.hard { background: var(--amber-bg); color: var(--amber); border: 1px solid #FCD34D; }
+    .dti-banner.ref  { background: #FFFDE7; color: #B45309; border: 1px solid #FDE68A; }
+
+    .card-foot { font-size: 10px; color: var(--grey); display: flex; justify-content: space-between; align-items: center; margin-top: 4px; }
+    .trace-btn { font-size: 10px; color: var(--navy); background: none; border: none; cursor: pointer; text-decoration: underline; padding: 0; }
+
+    /* ── TRACE ── */
+    .trace-wrap { background: #fff; border-radius: 10px; margin-bottom: 18px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); overflow: hidden; }
+    .trace-top { padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); }
+    .trace-top-title { font-size: 10px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--navy); }
+    .trace-close { font-size: 11px; color: var(--grey); background: none; border: none; cursor: pointer; }
+    .trace-tabs { display: flex; gap: 8px; padding: 12px 18px; border-bottom: 1px solid var(--border); }
+    .ttab { padding: 5px 13px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; border: 2px solid var(--border); background: #fff; color: var(--grey); transition: all 0.15s; }
+    .ttab.on { border-color: currentColor; background: var(--blue-bg); }
+    .trace-body { padding: 16px 18px; }
+    .trace-grp { margin-bottom: 16px; }
+    .trace-grp-title { font-size: 10px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 8px; padding-bottom: 5px; border-bottom: 1px solid var(--border); }
+    .trace-line { display: flex; justify-content: space-between; padding: 4px 0; font-size: 13px; }
+    .trace-line.sub { font-weight: 700; border-top: 1px solid var(--border); margin-top: 4px; padding-top: 6px; }
+    .trace-line .lbl { color: #4B5563; }
+    .trace-line .val { font-weight: 600; }
+    .trace-line .val.pos { color: var(--green); }
+    .trace-line .val.neg { color: var(--red); }
+    .trace-line .val.neu { color: var(--navy); }
+    .umi-result { background: var(--bg); border-radius: 7px; padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; margin-top: 4px; }
+    .umi-formula { font-size: 12px; color: var(--grey); }
+    .umi-final { font-size: 22px; font-weight: 900; }
+
+    /* ── DISCLAIMER ── */
+    .disclaimer { background: var(--amber-bg); border: 1px solid #FCD34D; border-radius: 8px; padding: 12px 15px; font-size: 11px; color: #92400E; line-height: 1.65; margin-top: 4px; }
+    .disclaimer strong { color: #78350F; }
+  </style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState, useRef, useCallback } = React;
+
+// ─────────────────────────────────────────────
+// ★  PASTE YOUR PRODUCTION WEBHOOK URL BELOW  ★
+// ─────────────────────────────────────────────
+const WEBHOOK_URL = 'https://n8n.dataai.homeloanexperts.net.au/webhook/8e90bee3-43c6-48c3-ab9f-39b569594e2c';
+
+// ── CONFIG ──
+const LENDER_COLORS  = { ANZ:'#003087', CBA:'#F5A623', SGB:'#C8102E', WBC:'#D5002B', ING:'#FF6200', NAB:'#E0002B', MAC:'#007B40', AMP:'#7B2D8B', BOQ:'#E87722', BEN:'#00539B', SUN:'#F5A623', STG:'#C8102E', RAM:'#1B4F8A', UNI:'#005DAA', MEL:'#007DC5' };
+const LENDER_LABELS  = { ANZ:'ANZ', CBA:'CBA', SGB:'St George', WBC:'Westpac', ING:'ING', NAB:'NAB', MAC:'Macquarie', AMP:'AMP', BOQ:'BOQ', BEN:'Bendigo', SUN:'Suncorp', STG:'St George', RAM:'Ramsay', UNI:'UniBank', MEL:'ME Bank' };
+
+// Generate a deterministic colour for unknown lender codes
+function lenderColor(code) {
+  if (LENDER_COLORS[code]) return LENDER_COLORS[code];
+  let hash = 0;
+  for (let i = 0; i < code.length; i++) hash = code.charCodeAt(i) + ((hash << 5) - hash);
+  return `hsl(${Math.abs(hash) % 360}, 55%, 38%)`;
+}
+function lenderLabel(code) { return LENDER_LABELS[code] || code; }
+
+const DEFAULT_LENDERS = ['ANZ','CBA','SGB','WBC'];
+
+const INCOME_FIELDS = [
+  { key:'baseSalary',    label:'Base Salary' },
+  { key:'overtime',      label:'Overtime' },
+  { key:'commission',    label:'Commission' },
+  { key:'bonus',         label:'Bonus' },
+  { key:'allowances',    label:'Allowances' },
+  { key:'rentalIncome',  label:'Rental Income' },
+  { key:'dividends',     label:'Dividends' },
+  { key:'interestIncome',label:'Interest Income' },
+  { key:'superIncome',   label:'Superannuation Income' },
+  { key:'govtPension',   label:'Government Pension' },
+  { key:'childSupport',  label:'Child Support' },
+  { key:'otherIncome',   label:'Other Income' },
+];
+
+const LIABILITY_TYPES = [
+  { value:'credit_card',   label:'Credit Card' },
+  { value:'home_loan_pi',  label:'Home Loan (P&I)' },
+  { value:'home_loan_io',  label:'Home Loan (Interest Only)' },
+  { value:'home_loan_loc', label:'Line of Credit' },
+  { value:'personal_loan', label:'Personal Loan' },
+  { value:'car_loan',      label:'Car Loan' },
+  { value:'hecs',          label:'HECS / HELP Debt' },
+  { value:'bnpl',          label:'Buy Now Pay Later' },
+];
+
+const emptyIncome = () => Object.fromEntries(INCOME_FIELDS.map(f => [f.key, '']));
+
+// ── HELPERS ──
+function $$(n) { return '$' + Math.abs(Math.round(n)).toLocaleString(); }
+function signedFmt(n) { return (n >= 0 ? '+' : '−') + $$(n); }
+function libLabel(t) { return (LIABILITY_TYPES.find(x => x.value === t) || {}).label || t; }
+function libDetail(lib) {
+  if (lib.type === 'credit_card') return `Limit: ${$$(lib.limit)}`;
+  if (lib.type === 'hecs' || lib.type === 'bnpl') return '';
+  return `Bal: ${$$(lib.balance || 0)} @ ${lib.rate}% | ${lib.remainingTerm}yrs`;
+}
+
+// ── ADD LIABILITY FORM ──
+function AddLibForm({ onAdd, onCancel }) {
+  const [type, setType] = useState('credit_card');
+  const [f, setF] = useState({ limit:'', balance:'', rate:'', remainingTerm:'', repayment:'' });
+  const set = (k,v) => setF(x => ({...x,[k]:v}));
+
+  const hasBalance  = ['home_loan_pi','home_loan_io','home_loan_loc','personal_loan','car_loan','hecs'].includes(type);
+  const hasRate     = ['home_loan_pi','home_loan_io','home_loan_loc','personal_loan','car_loan'].includes(type);
+  const hasTerm     = hasRate;
+  const hasRepay    = ['home_loan_pi','home_loan_io','personal_loan','car_loan'].includes(type);
+
+  function submit() {
+    const lib = { type };
+    if (type === 'credit_card') lib.limit = parseFloat(f.limit) || 0;
+    if (hasBalance)  lib.balance       = parseFloat(f.balance) || 0;
+    if (hasRate)     lib.rate          = parseFloat(f.rate) || 0;
+    if (hasTerm)     lib.remainingTerm = parseFloat(f.remainingTerm) || 0;
+    if (hasRepay)    lib.repayment     = parseFloat(f.repayment) || 0;
+    onAdd(lib);
+  }
+
+  const mb = { marginBottom: 9 };
+  return (
+    <div className="lib-form">
+      <div className="fg" style={mb}>
+        <label>Liability Type</label>
+        <select value={type} onChange={e => setType(e.target.value)}>
+          {LIABILITY_TYPES.map(t => <option key={t.value} value={t.value}>{t.label}</option>)}
+        </select>
+      </div>
+      {type === 'credit_card' && (
+        <div className="fg" style={mb}>
+          <label>Credit Limit</label>
+          <div className="pfx"><span>$</span><input type="number" value={f.limit} onChange={e=>set('limit',e.target.value)} placeholder="0" /></div>
+        </div>
+      )}
+      {hasBalance && type !== 'credit_card' && (
+        <div className="fg" style={mb}>
+          <label>Balance</label>
+          <div className="pfx"><span>$</span><input type="number" value={f.balance} onChange={e=>set('balance',e.target.value)} placeholder="0" /></div>
+        </div>
+      )}
+      {hasRate && (
+        <div className="row" style={mb}>
+          <div className="fg"><label>Rate (%)</label><input type="number" step="0.01" value={f.rate} onChange={e=>set('rate',e.target.value)} placeholder="0.00"/></div>
+          <div className="fg"><label>Remaining Term (yrs)</label><input type="number" value={f.remainingTerm} onChange={e=>set('remainingTerm',e.target.value)} placeholder="0"/></div>
+        </div>
+      )}
+      {hasRepay && (
+        <div className="fg" style={mb}>
+          <label>Current Repayment ($/m)</label>
+          <div className="pfx"><span>$</span><input type="number" value={f.repayment} onChange={e=>set('repayment',e.target.value)} placeholder="0"/></div>
+        </div>
+      )}
+      {type === 'hecs' && <p style={{fontSize:11,color:'#6B7280',marginTop:4}}>HECS is calculated from income — no extra fields needed.</p>}
+      {type === 'bnpl' && <p style={{fontSize:11,color:'#6B7280',marginTop:4}}>BNPL is assessed at $0 monthly commitment.</p>}
+      <div className="lib-form-btns">
+        <button className="add" onClick={submit}>Add</button>
+        <button className="cancel" onClick={onCancel}>Cancel</button>
+      </div>
+    </div>
+  );
+}
+
+// ── LENDER CARD ──
+function LenderCard({ r, onTrace, traceOn }) {
+  const col  = LENDER_COLORS[r.lenderCode] || '#666';
+  const nms  = r.netMonthlySurplus ?? r.umi ?? 0;
+  const ok   = nms >= 0;
+  const taxFactor = r.unshadedGrossAnnual > 0
+    ? ((r.taxExpenseMonthly * 12) / r.unshadedGrossAnnual * 100).toFixed(1)
+    : '—';
+  const taxBasis = (r.sensitisedGrossMonthly * 12 < r.unshadedGrossAnnual * 0.999) ? 'gross' : 'shaded';
+
+  return (
+    <div className={`lcard ${ok ? 'ok' : 'bad'}`}>
+      <div className="lcard-hdr">
+        <span className="lcard-name" style={{color:col}}>{r.lender}</span>
+        <span className={`badge ${ok ? 'ok' : 'bad'}`}>{ok ? '✓ SERVICEABLE' : 'NOT SERVICEABLE'}</span>
+      </div>
+
+      <div className="metrics">
+        <div><div className="metric-lbl">Sensitised Gross /m</div><div className="metric-val">{$$(r.sensitisedGrossMonthly)}</div></div>
+        <div><div className="metric-lbl">Tax Expense /m</div><div className="metric-val">{$$(r.taxExpenseMonthly)}</div></div>
+        <div><div className="metric-lbl">Assessment Rate</div><div className="metric-val rate">{r.assessmentRate}%</div></div>
+        <div><div className="metric-lbl">New Loan Repayment /m</div><div className="metric-val">{$$(r.newLoanRepaymentMonthly)}</div></div>
+        <div><div className="metric-lbl">Existing Commitments /m</div><div className="metric-val">{$$(r.existingCommitmentsMonthly)}</div></div>
+        <div><div className="metric-lbl">Living Expenses /m</div><div className="metric-val">{$$(r.livingExpensesMonthly)}</div></div>
+      </div>
+
+      <div className="umi-box">
+        <div className="umi-lbl">Net Monthly Surplus</div>
+        <div className={`umi-val ${ok ? 'pos' : 'neg'}`}>{signedFmt(nms)}</div>
+      </div>
+
+      <div className="bp-box">
+        <div className="bp-lbl">Max Borrowing Power</div>
+        <div className="bp-val">{$$(r.maxBorrowingPower)}</div>
+      </div>
+
+      {r.dtiWarning  && <div className="dti-banner hard">DTI {r.dti}x exceeds hard cap</div>}
+      {!r.dtiWarning && r.dtiReferral && <div className="dti-banner ref">DTI {r.dti}x triggers credit referral</div>}
+
+      <div className="card-foot">
+        <span>Tax factor: {taxFactor}% on {taxBasis} ({$$(r.taxExpenseMonthly * 12)} p.a.) | DTI: {r.dti}x{r.verified ? ' ✓ verified' : ''}</span>
+        <button className="trace-btn" onClick={() => onTrace(r.lenderCode)}>
+          {traceOn ? 'Hide trace' : 'Show trace'}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+// ── CALCULATION TRACE ──
+function Trace({ results, traceCode, onClose, onSwitch }) {
+  const r = results.find(x => x.lenderCode === traceCode);
+  if (!r) return null;
+  const col = LENDER_COLORS[traceCode] || '#666';
+  const nms = r.netMonthlySurplus ?? r.umi ?? 0;
+  const taxFactor = r.unshadedGrossAnnual > 0
+    ? ((r.taxExpenseMonthly * 12) / r.unshadedGrossAnnual * 100).toFixed(1) : '—';
+  const taxBasis = (r.sensitisedGrossMonthly * 12 < r.unshadedGrossAnnual * 0.999) ? 'gross' : 'shaded';
+  const totalExp = r.taxExpenseMonthly + r.livingExpensesMonthly + r.existingCommitmentsMonthly + r.newLoanRepaymentMonthly;
+
+  return (
+    <div className="trace-wrap">
+      <div className="trace-top">
+        <span className="trace-top-title">Calculation Trace</span>
+        <button className="trace-close" onClick={onClose}>Close ✕</button>
+      </div>
+      <div className="trace-tabs">
+        {results.map(x => (
+          <button key={x.lenderCode}
+            className={`ttab ${traceCode === x.lenderCode ? 'on' : ''}`}
+            style={traceCode === x.lenderCode ? {color: lenderColor(x.lenderCode)} : {}}
+            onClick={() => onSwitch(x.lenderCode)}
+          >{x.lender}</button>
+        ))}
+      </div>
+      <div className="trace-body">
+        <div className="trace-grp">
+          <div className="trace-grp-title" style={{color:col}}>Income</div>
+          <div className="trace-line">
+            <span className="lbl">Gross (unshaded) p.a.</span>
+            <span className="val neu">{$$(r.unshadedGrossAnnual)}</span>
+          </div>
+          <div className="trace-line">
+            <span className="lbl">Sensitised Gross p.a.</span>
+            <span className="val neu">{$$(r.sensitisedGrossMonthly * 12)}</span>
+          </div>
+          <div className="trace-line sub">
+            <span className="lbl">= Sensitised Gross Monthly</span>
+            <span className="val neu">{$$(r.sensitisedGrossMonthly)}</span>
+          </div>
+        </div>
+
+        <div className="trace-grp">
+          <div className="trace-grp-title" style={{color:col}}>Expenses</div>
+          <div className="trace-line">
+            <span className="lbl">Tax (factor {taxFactor}% on {taxBasis} {$$(r.unshadedGrossAnnual)} p.a.) /m</span>
+            <span className="val neg">−{$$(r.taxExpenseMonthly)}</span>
+          </div>
+          <div className="trace-line">
+            <span className="lbl">Living Expenses /m</span>
+            <span className="val neg">−{$$(r.livingExpensesMonthly)}</span>
+          </div>
+          {r.existingCommitmentsMonthly > 0 && (
+            <div className="trace-line">
+              <span className="lbl">Existing Commitments /m</span>
+              <span className="val neg">−{$$(r.existingCommitmentsMonthly)}</span>
+            </div>
+          )}
+          <div className="trace-line">
+            <span className="lbl">New Loan @ {r.assessmentRate}% /m</span>
+            <span className="val neg">−{$$(r.newLoanRepaymentMonthly)}</span>
+          </div>
+          <div className="trace-line sub">
+            <span className="lbl">= Total Expenses /m</span>
+            <span className="val neg">−{$$(totalExp)}</span>
+          </div>
+        </div>
+
+        <div className="trace-grp">
+          <div className="trace-grp-title" style={{color:col}}>UMI / Net Monthly Surplus</div>
+          <div className="umi-result">
+            <span className="umi-formula">{$$(r.sensitisedGrossMonthly)} − {$$(totalExp)}</span>
+            <span className={`umi-final ${nms >= 0 ? 'pos' : 'neg'}`} style={{color: nms>=0 ? 'var(--green)' : 'var(--red)'}}>{signedFmt(nms)}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ── APP ──
+function App() {
+  const [applicants, setApplicants]   = useState([{ name:'Applicant 1', income: emptyIncome() }]);
+  const [household,  setHousehold]    = useState({ householdCount:1, maritalStatus:'single', dependants:0 });
+  const [liabilities, setLiabilities] = useState([]);
+  const [newLoan,    setNewLoan]      = useState({ amount:'', term:30, currentRate:'', declaredExpenses:'' });
+  const [selLenders,    setSelLenders]    = useState([...DEFAULT_LENDERS]);
+  const [shownLenders,  setShownLenders]  = useState(Object.keys(LENDER_COLORS));
+  const [addingLib,  setAddingLib]    = useState(false);
+  const [results,    setResults]      = useState(null);
+  const [loading,    setLoading]      = useState(false);
+  const [error,      setError]        = useState(null);
+  const [traceCode,  setTraceCode]    = useState(null);
+  const [leftWidth,  setLeftWidth]    = useState(370);
+  const dragging = useRef(false);
+
+  // ── resize panel ──
+  const startDrag = useCallback((e) => {
+    e.preventDefault();
+    dragging.current = true;
+    document.body.style.cursor = 'col-resize';
+    document.body.style.userSelect = 'none';
+    const onMove = (ev) => {
+      if (!dragging.current) return;
+      setLeftWidth(w => Math.max(260, Math.min(700, ev.clientX)));
+    };
+    const onUp = () => {
+      dragging.current = false;
+      document.body.style.cursor = '';
+      document.body.style.userSelect = '';
+      document.removeEventListener('mousemove', onMove);
+      document.removeEventListener('mouseup', onUp);
+    };
+    document.addEventListener('mousemove', onMove);
+    document.addEventListener('mouseup', onUp);
+  }, []);
+
+  // ── helpers ──
+  const toggleLender = c => setSelLenders(p => p.includes(c) ? p.filter(x=>x!==c) : [...p,c]);
+  const setInc = (i,k,v) => setApplicants(p => p.map((a,j) => j===i ? {...a,income:{...a.income,[k]:v}} : a));
+  const addApp = () => setApplicants(p => [...p, {name:'Applicant '+(p.length+1), income:emptyIncome()}]);
+  const delApp = i => { if(applicants.length>1) setApplicants(p=>p.filter((_,j)=>j!==i)); };
+  const changeApplicantCount = (n) => {
+    const target = Math.min(4, Math.max(1, n));
+    const current = applicants.length;
+    if (target > current) {
+      const extras = [];
+      for (let i = 0; i < target - current; i++) {
+        extras.push({ name: 'Applicant ' + (current + i + 1), income: emptyIncome() });
+      }
+      setApplicants(p => [...p, ...extras]);
+    } else if (target < current) {
+      setApplicants(p => p.slice(0, target));
+    }
+  };
+
+  // ── calculate ──
+  async function calculate() {
+    if (WEBHOOK_URL === 'PASTE_YOUR_PRODUCTION_WEBHOOK_URL_HERE') {
+      setError('Please replace WEBHOOK_URL at the top of this file with your n8n production URL.');
+      return;
+    }
+    setLoading(true); setError(null); setResults(null);
+    try {
+      const payload = {
+        applicants: applicants.map((a,i) => ({
+          name: a.name || `Applicant ${i+1}`,
+          income: Object.fromEntries(Object.entries(a.income).map(([k,v])=>[k,parseFloat(v)||0]))
+        })),
+        liabilities,
+        household: {
+          applicantCount: applicants.length,
+          householdCount: parseInt(household.householdCount)||1,
+          maritalStatus: household.maritalStatus,
+          dependants: parseInt(household.dependants)||0,
+        },
+        newLoan: {
+          amount:           parseFloat(newLoan.amount)||0,
+          term:             parseInt(newLoan.term)||30,
+          currentRate:      parseFloat(newLoan.currentRate)||0,
+          declaredExpenses: parseFloat(newLoan.declaredExpenses)||0,
+        },
+        lenders: selLenders,
+      };
+      const res = await fetch(WEBHOOK_URL, {
+        method:'POST', body:JSON.stringify(payload)
+        // No Content-Type header — avoids CORS preflight OPTIONS request
+      });
+      if (!res.ok) throw new Error(`Webhook error ${res.status}: ${await res.text()}`);
+      const raw = await res.json();
+      // n8n sometimes wraps response in an array
+      const data = Array.isArray(raw) ? raw[0] : raw;
+      const lenderResults = (data.results || []).filter(r => r && (r.lenderCode || r.lender));
+      setResults({ ...data, results: lenderResults });
+      if (lenderResults.length > 0) setTraceCode(lenderResults[0].lenderCode);
+      // Merge any new lenders discovered from the webhook response
+      if (data.availableLenders && data.availableLenders.length > 0) {
+        setShownLenders(prev => [...new Set([...prev, ...data.availableLenders])]);
+        // Auto-select newly discovered lenders
+        setSelLenders(prev => [...new Set([...prev, ...data.availableLenders])]);
+      }
+    } catch(e) {
+      let msg = e.message;
+      if (msg === 'Failed to fetch') {
+        msg = 'Failed to fetch — CORS error. Fix: either (1) serve this file via a local web server instead of opening as file://, or (2) add N8N_CORS_ORIGIN=* to your n8n environment variables and restart n8n.';
+      }
+      setError(msg);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  const hemKey = `${household.maritalStatus.charAt(0).toUpperCase()+household.maritalStatus.slice(1)}, ${household.dependants} dependant${household.dependants!==1?'s':''}, ${household.householdCount} household`;
+  const visibleResults = results ? results.results.filter(r => selLenders.includes(r.lenderCode)) : [];
+  const maxBP  = visibleResults.length ? Math.max(...visibleResults.map(r=>r.maxBorrowingPower||0), 1) : 1;
+
+  return (
+    <div>
+      {/* ── HEADER ── */}
+      <div className="header">
+        <div>
+          <div className="header-logo">Home <span>Loan</span> Experts</div>
+        </div>
+        <div className="header-divider" />
+        <div>
+          <div className="header-title">Serviceability Calculator</div>
+          <div className="header-sub">Multi-Lender Comparison — Dynamic Lender Library</div>
+        </div>
+      </div>
+
+      <div className="layout">
+        {/* ══════════════ LEFT PANEL ══════════════ */}
+        <div className="left" style={{width: leftWidth, minWidth: leftWidth}}>
+          <div className="left-scroll">
+
+            {/* Lender Pills */}
+            <div className="pills">
+              {shownLenders.map(c => (
+                <button key={c} className={`pill ${selLenders.includes(c)?'':'off'}`}
+                  style={{background: lenderColor(c)}} onClick={()=>toggleLender(c)}>
+                  {lenderLabel(c)}
+                </button>
+              ))}
+            </div>
+
+            {/* Household */}
+            <div className="sec">
+              <div className="sec-title">Household Structure</div>
+              <div className="row">
+                <div className="fg"><label>No. of Applicants</label>
+                <input type="number" min="1" max="4" value={applicants.length}
+                  onChange={e => changeApplicantCount(parseInt(e.target.value) || 1)}
+                />
+              </div>
+                <div className="fg"><label>No. of Households</label>
+                  <input type="number" min="1" value={household.householdCount}
+                    onChange={e=>setHousehold(h=>({...h,householdCount:e.target.value}))} />
+                </div>
+              </div>
+              <div className="fg" style={{marginBottom:9}}>
+                <label>Marital Status</label>
+                <select value={household.maritalStatus} onChange={e=>setHousehold(h=>({...h,maritalStatus:e.target.value}))}>
+                  <option value="single">Single</option>
+                  <option value="married">Married / De Facto</option>
+                  <option value="separated">Separated</option>
+                </select>
+              </div>
+              <div className="dep-row">
+                <span className="dep-lbl">Dependants ({household.dependants})</span>
+                <div style={{display:'flex',gap:6}}>
+                  {household.dependants > 0 && (
+                    <button className="btn-sm navy" onClick={()=>setHousehold(h=>({...h,dependants:h.dependants-1}))}>− Remove</button>
+                  )}
+                  <button className="btn-sm navy" onClick={()=>setHousehold(h=>({...h,dependants:h.dependants+1}))}>+ Add Dependant</button>
+                </div>
+              </div>
+              <div className="hem">HEM lookup key: {hemKey}</div>
+            </div>
+
+            {/* Income — per applicant */}
+            {applicants.map((app, ai) => (
+              <div className="sec" key={ai}>
+                <div className="app-hdr">
+                  <div className="sec-title" style={{marginBottom:0}}>Income — {app.name} (Annual Gross)</div>
+                  <div style={{display:'flex',gap:6,alignItems:'center'}}>
+                    {ai === applicants.length-1 && applicants.length < 4 && (
+                      <button className="btn-sm orange" onClick={addApp}>+ Add Applicant</button>
+                    )}
+                    {ai > 0 && (
+                      <button className="btn-sm red" onClick={()=>delApp(ai)}>✕</button>
+                    )}
+                  </div>
+                </div>
+                <div style={{height:11}} />
+                {INCOME_FIELDS.map(f => (
+                  <div className="fg" style={{marginBottom:7}} key={f.key}>
+                    <label>{f.label}</label>
+                    <div className="pfx">
+                      <span>$</span>
+                      <input type="number" placeholder="0" value={app.income[f.key]}
+                        onChange={e=>setInc(ai,f.key,e.target.value)} />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ))}
+
+            {/* Liabilities */}
+            <div className="sec">
+              <div className="sec-title">Liabilities & Commitments ({liabilities.length})</div>
+              {liabilities.map((lib,i) => (
+                <div className="lib-item" key={i}>
+                  <div className="lib-type">{libLabel(lib.type)}</div>
+                  <button className="lib-del" onClick={()=>setLiabilities(p=>p.filter((_,j)=>j!==i))}>×</button>
+                  <div className="lib-detail">{libDetail(lib)}</div>
+                </div>
+              ))}
+              {!addingLib
+                ? <button className="btn-add-lib" onClick={()=>setAddingLib(true)}>+ Add Liability</button>
+                : <AddLibForm onAdd={lib=>{setLiabilities(p=>[...p,lib]);setAddingLib(false);}} onCancel={()=>setAddingLib(false)} />
+              }
+            </div>
+
+            {/* New Loan */}
+            <div className="sec">
+              <div className="sec-title">Proposed New Loan</div>
+              <div className="fg" style={{marginBottom:9}}>
+                <label>Loan Amount</label>
+                <div className="pfx"><span>$</span>
+                  <input type="number" placeholder="500000" value={newLoan.amount}
+                    onChange={e=>setNewLoan(l=>({...l,amount:e.target.value}))} />
+                </div>
+              </div>
+              <div className="row" style={{marginBottom:9}}>
+                <div className="fg"><label>Loan Term (yrs)</label>
+                  <input type="number" value={newLoan.term} onChange={e=>setNewLoan(l=>({...l,term:e.target.value}))} />
+                </div>
+                <div className="fg"><label>Actual Rate (%)</label>
+                  <input type="number" step="0.01" placeholder="5.39" value={newLoan.currentRate}
+                    onChange={e=>setNewLoan(l=>({...l,currentRate:e.target.value}))} />
+                </div>
+              </div>
+              <div className="fg">
+                <label>Declared Monthly Living Expenses</label>
+                <div className="pfx"><span>$</span>
+                  <input type="number" placeholder="2500" value={newLoan.declaredExpenses}
+                    onChange={e=>setNewLoan(l=>({...l,declaredExpenses:e.target.value}))} />
+                </div>
+              </div>
+            </div>
+
+            <div style={{height:80}} />
+          </div>{/* end left-scroll */}
+
+          {/* Calculate Button */}
+          <div className="calc-bar">
+            <button className="btn-calc" onClick={calculate} disabled={loading}>
+              {loading ? '⏳  Calculating...' : '▶  CALCULATE SERVICEABILITY'}
+            </button>
+          </div>
+        </div>{/* end left */}
+
+        {/* Resize handle */}
+        <div className="divider" onMouseDown={startDrag} />
+
+        {/* ══════════════ RIGHT PANEL ══════════════ */}
+        <div className="right">
+          {error && <div className="err">⚠ {error}</div>}
+
+          {!results && !loading && (
+            <div className="empty">
+              <div className="ico">⚡</div>
+              <h3>Ready to Calculate</h3>
+              <p>Fill in the client scenario on the left<br />and click <strong>Calculate Serviceability</strong></p>
+            </div>
+          )}
+
+          {loading && (
+            <div className="empty">
+              <div className="ico">⏳</div>
+              <h3>Calculating…</h3>
+              <p>Running serviceability across all available lenders…</p>
+            </div>
+          )}
+
+          {results && !loading && (<>
+
+            {/* Borrowing Power Chart */}
+            <div className="card">
+              <div className="card-title">Max Borrowing Power Comparison</div>
+              {results.results.filter(r => selLenders.includes(r.lenderCode)).map(r => (
+                <div className="chart-row" key={r.lenderCode}>
+                  <div className="chart-hdr">
+                    <span className="chart-name" style={{color: lenderColor(r.lenderCode)}}>{r.lender}</span>
+                    <span className="chart-amt">{$$(r.maxBorrowingPower)}</span>
+                  </div>
+                  <div className="bar-bg">
+                    <div className="bar-fill" style={{
+                      width: `${((r.maxBorrowingPower||0)/maxBP*100).toFixed(1)}%`,
+                      background: lenderColor(r.lenderCode)
+                    }} />
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Lender Cards */}
+            <div className="lender-grid">
+              {results.results.filter(r => selLenders.includes(r.lenderCode)).map(r => (
+                <LenderCard key={r.lenderCode} r={r}
+                  onTrace={c => setTraceCode(p => p===c ? null : c)}
+                  traceOn={traceCode === r.lenderCode}
+                />
+              ))}
+            </div>
+
+            {/* Calculation Trace */}
+            {traceCode && (
+              <Trace
+                results={results.results}
+                traceCode={traceCode}
+                onClose={() => setTraceCode(null)}
+                onSwitch={setTraceCode}
+              />
+            )}
+
+            {/* Disclaimer */}
+            <div className="disclaimer">
+              <strong>MVP v2.0:</strong> Living expenses use declared amount — HEM tables not yet integrated (household/dependant structure is ready for HEM lookup). Existing liability assessment uses sensitised rates per lender policy. Self-employed income, negative gearing, and government pension special rules not yet implemented. Validate against lender calculators before relying on figures. Joint liabilities with non-applicants assessed at 100%.
+            </div>
+
+          </>)}
+        </div>{/* end right */}
+      </div>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>
